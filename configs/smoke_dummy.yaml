@@ -1,0 +1,20 @@
+# GPU'suz deneme: sahte model, sahte Unity verisi.
+#   python tools/make_fake_unity.py data/fake_unity
+#   python run.py --config configs/smoke_dummy.yaml
+#   python evaluate.py results/smoke_dummy
+run_id: smoke_dummy
+dataset:
+  name: unity_synthetic
+  root: data/fake_unity
+pre:
+  - {name: resize, long_side: 64}
+  - {name: mask_dynamic}
+model:
+  name: dummy
+  rot_noise_deg: 3
+  trans_noise: 0.02
+  point_noise: 0.01
+post:
+  - {name: confidence_filter, threshold: 0.3}
+metrics: [rra_rta, pose_auc, ate, rpe, chamfer, cost]
+aligner: {ransac: false}

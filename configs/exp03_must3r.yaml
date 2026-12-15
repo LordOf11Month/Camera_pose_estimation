@@ -1,0 +1,21 @@
+# MUSt3R — dış komut köprüsü. `python` MUSt3R'nin kurulu olduğu ortamınki olmalı (gerekirse tam yolunu yazın);
+# repo pip ile kurulu değilse komuta  --must3r-repo /yol/must3r  ekleyin. Retrieval istemiyorsanız --retrieval'ı silin.
+run_id: exp03_must3r
+dataset:
+  name: unity_synthetic
+  root: data/unity
+  scenes: [plaza_day, plaza_night, plaza_rain]
+pre:
+  - {name: resize, long_side: 512}
+model:
+  name: must3r
+  command: "python tools/must3r_export.py --images {images} --probes {probes} --out {out} --weights {weights} --retrieval {retrieval} --image-size {image_size} --point-stride {point_stride} --device {device}"
+  poses_are_w2c: false
+  weights: checkpoints/MUSt3R_512.pth
+  retrieval: checkpoints/MUSt3R_512_retrieval_trainingfree.pth
+  image_size: 512
+  point_stride: 2         # exp01/exp02 ile aynı: nokta yoğunluğu farkı Chamfer/F-score'u yanıltır
+post:
+  - {name: confidence_filter, threshold: 0.3}
+metrics: [rra_rta, pose_auc, ate, rpe, chamfer, depth, dynamic, cost]
+aligner: {ransac: true}

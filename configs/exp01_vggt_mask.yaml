@@ -1,0 +1,21 @@
+# VGGT-Omega + dinamik nesne maskeleme AÇIK
+run_id: exp01_vggt_mask
+dataset:
+  name: unity_synthetic
+  root: data/unity
+  scenes: [plaza_day, plaza_night, plaza_rain]
+pre:
+  - {name: resize, long_side: 512}
+  - {name: mask_dynamic, fill: 0}
+model:
+  name: vggt_omega
+  weights: checkpoints/vggt_omega_1b_512.pt   # kendi Unity verimiz için; açık veri setlerinde 416_reproduce (README bölüm 6)
+  image_resolution: 512
+  mode: max_size          # uzun kenar = 512; varsayılan 'balanced'ten daha az GPU belleği
+  amp: bf16               # T4'te bf16 yoksa 'fp16' veya kaldır (fp32)
+  point_stride: 2
+  extrinsics_are_w2c: true   # repo kaynağından doğrulandı (pose_enc.py: camera-from-world)
+post:
+  - {name: confidence_filter, threshold: 0.3}   # en düşük %30 güvenli noktaları at
+metrics: [rra_rta, pose_auc, ate, rpe, chamfer, depth, dynamic, cost]   # depth/dynamic: GT derinlik / dinamik maske yoksa atlanır
+aligner: {ransac: true}

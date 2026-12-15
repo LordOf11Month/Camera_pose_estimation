@@ -1,6 +1,6 @@
-data/*
-!data/.gitkeep
-results/*
-!results/.gitkeep
-docs/*
-!docs/.gitkeep
+/results/
+/data/
+/checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/
