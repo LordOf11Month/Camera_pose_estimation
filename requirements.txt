@@ -1,8 +1,0 @@
-numpy
-scipy
-pyyaml
-pillow
-# görüntüleyici (dizüstü):
-viser
-# testler:
-pytest
